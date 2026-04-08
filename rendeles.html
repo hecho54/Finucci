@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Rendelés — Finucci Pizzeria · Caffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #FAF7F2;
+      --white:   #FFFFFF;
+      --dark:    #1C1C1C;
+      --charcoal:#3A3A3A;
+      --gold:    #B8935A;
+      --gold-lt: #D4AC78;
+      --muted:   #7A7A7A;
+      --border:  #E5DDD3;
+      --success: #4CAF6F;
+      --cart-w:  360px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ──────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 72px;
+      background: rgba(250,247,242,0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 20px rgba(0,0,0,.06);
+    }
+    .nav-logo img { height: 48px; object-fit: contain; }
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--gold); }
+    .nav-back svg { width: 16px; height: 16px; }
+
+    /* ── HERO MINI ───────────────────────────── */
+    .hero-mini {
+      margin-top: 72px;
+      background: var(--dark);
+      padding: 56px 5%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-mini::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('Images/Cover2.jpg') center/cover no-repeat;
+      opacity: .18;
+    }
+    .hero-mini-content { position: relative; z-index: 1; }
+    .hero-mini .overline {
+      display: block;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 12px;
+    }
+    .hero-mini h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .hero-mini p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: rgba(255,255,255,.65);
+    }
+
+    /* ── LAYOUT ──────────────────────────────── */
+    .order-layout {
+      display: grid;
+      grid-template-columns: 1fr var(--cart-w);
+      min-height: calc(100vh - 72px - 136px);
+      align-items: start;
+    }
+
+    /* ── MENU PANEL ──────────────────────────── */
+    .menu-panel {
+      padding: 40px 48px 80px 5%;
+      min-width: 0;
+    }
+
+    .menu-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 36px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow-x: auto;
+      width: fit-content;
+      scrollbar-width: none;
+    }
+    .menu-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 11px 22px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Lato', sans-serif;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: background .2s, color .2s;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--dark); color: var(--white); }
+
+    .menu-section { display: none; }
+    .menu-section.active { display: block; }
+
+    .category-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin: 32px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .category-title:first-child { margin-top: 0; }
+
+    .category-note {
+      font-size: .8rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-card:last-child { border-bottom: none; }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .item-desc {
+      font-size: .8rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.45;
+    }
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .item-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold);
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .add-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--dark);
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: var(--dark);
+      transition: background .2s, color .2s, border-color .2s, transform .15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .add-btn:hover {
+      background: var(--dark);
+      color: var(--white);
+      transform: scale(1.1);
+    }
+    .add-btn.added {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--white);
+    }
+
+    /* ── CART SIDEBAR ────────────────────────── */
+    .cart-sidebar {
+      position: sticky;
+      top: 72px;
+      height: calc(100vh - 72px);
+      background: var(--white);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cart-header {
+      padding: 24px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cart-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .cart-count {
+      background: var(--gold);
+      color: var(--white);
+      font-size: .7rem;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 3px 10px;
+      letter-spacing: .05em;
+    }
+
+    .cart-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      padding: 40px;
+      text-align: center;
+    }
+    .cart-empty-icon { font-size: 3rem; opacity: .4; }
+    .cart-empty p { font-size: .85rem; line-height: 1.6; }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn .2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cart-item-price { font-size: .82rem; color: var(--gold); }
+
+    .cart-item-qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: none;
+      cursor: pointer;
+      font-size: .95rem;
+      color: var(--charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s, color .15s;
+      line-height: 1;
+    }
+    .qty-btn:hover { background: var(--dark); color: var(--white); border-color: var(--dark); }
+    .qty-num { font-weight: 700; font-size: .9rem; min-width: 18px; text-align: center; }
+
+    .cart-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .cart-subtotal {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .cart-delivery {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .cart-total-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .cart-total-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--dark);
+      color: var(--white);
+      border: none;
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .checkout-btn:hover { background: var(--gold); }
+    .checkout-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+    /* ── CHECKOUT MODAL ──────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(24px);
+      transition: transform .3s;
+      scrollbar-width: thin;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      padding: 28px 32px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.4rem;
+      color: var(--muted);
+      line-height: 1;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: var(--dark); }
+
+    .modal-body { padding: 28px 32px; }
+
+    .modal-steps {
+      display: flex;
+      gap: 0;
+      margin-bottom: 32px;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+    .step::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      right: -50%;
+      height: 1px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step:last-child::after { display: none; }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 auto 6px;
+      position: relative;
+      z-index: 1;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .step.active .step-dot { background: var(--dark); border-color: var(--dark); color: var(--white); }
+    .step.done .step-dot { background: var(--success); border-color: var(--success); color: var(--white); }
+    .step-label { font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .step.active .step-label { color: var(--dark); }
+
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label {
+      display: block;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: .9rem;
+      color: var(--dark);
+      background: var(--white);
+      transition: border-color .2s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .radio-option:hover { border-color: var(--gold-lt); background: var(--cream); }
+    .radio-option.selected { border-color: var(--gold); background: #FDF8F2; }
+    .radio-option input[type="radio"] { margin-top: 2px; accent-color: var(--gold); flex-shrink: 0; }
+    .radio-option-label { flex: 1; }
+    .radio-option-title { font-weight: 700; font-size: .9rem; color: var(--dark); margin-bottom: 2px; }
+    .radio-option-desc { font-size: .8rem; color: var(--muted); }
+
+    .order-summary-lines { margin-bottom: 20px; }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem;
+    }
+    .summary-line:last-child { border-bottom: none; }
+    .summary-line-name { color: var(--charcoal); }
+    .summary-line-price { font-weight: 700; color: var(--dark); }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0 0;
+      border-top: 2px solid var(--dark);
+      margin-top: 8px;
+    }
+    .summary-total-label { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; }
+    .summary-total-price { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn-back {
+      flex: 1;
+      padding: 13px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--charcoal);
+      transition: border-color .2s, color .2s;
+    }
+    .btn-back:hover { border-color: var(--dark); color: var(--dark); }
+    .btn-next {
+      flex: 2;
+      padding: 13px;
+      background: var(--dark);
+      border: none;
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--white);
+      transition: background .2s;
+    }
+    .btn-next:hover { background: var(--gold); }
+
+    /* ── SUCCESS ─────────────────────────────── */
+    .success-screen {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--success);
+      color: var(--white);
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .success-screen h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .success-screen p { font-size: .9rem; color: var(--muted); line-height: 1.7; margin-bottom: 8px; }
+    .order-number {
+      display: inline-block;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin: 16px 0;
+      letter-spacing: .1em;
+    }
+
+    /* ── MOBILE CART BAR ─────────────────────── */
+    .mobile-cart-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 150;
+      background: var(--dark);
+      padding: 16px 5%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .mobile-cart-info { color: var(--white); }
+    .mobile-cart-count { font-size: .75rem; color: rgba(255,255,255,.6); letter-spacing: .1em; margin-bottom: 2px; }
+    .mobile-cart-total { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; color: var(--gold); }
+    .mobile-cart-btn {
+      padding: 12px 28px;
+      background: var(--gold);
+      color: var(--white);
+      border: none;
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      .order-layout { grid-template-columns: 1fr; }
+      .cart-sidebar { display: none; }
+      .mobile-cart-bar { display: flex; }
+      .menu-panel { padding: 32px 5% 100px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .menu-tabs { width: 100%; }
+      .tab-btn { padding: 10px 14px; font-size: .65rem; }
+    }
+
+    /* ── UTILS ───────────────────────────────── */
+    .overline {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .min-order-note {
+      background: #FDF8F2;
+      border: 1px solid #E8D5B5;
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-size: .8rem;
+      color: var(--charcoal);
+      margin-bottom: 24px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="Images/Logó.jpg" alt="Finucci" />
+  </a>
+  <a class="nav-back" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Vissza a főoldalra
+  </a>
+</nav>
+
+<!-- ── HERO MINI ──────────────────────────────── -->
+<div class="hero-mini">
+  <div class="hero-mini-content">
+    <span class="overline">Ordina online</span>
+    <h1>Online Rendelés</h1>
+    <p>Válaszd ki kedvenceidet — mi elkészítjük, te élvezed</p>
+  </div>
+</div>
+
+<!-- ── ORDER LAYOUT ──────────────────────────── -->
+<div class="order-layout">
+
+  <!-- MENU PANEL -->
+  <div class="menu-panel">
+    <div class="min-order-note">
+      ℹ️ <span>Minimum rendelési összeg: <strong>2 000 Ft</strong>. Házhozszállítás: <strong>690 Ft</strong> (5 000 Ft felett ingyenes). Személyes átvétel is lehetséges.</span>
+    </div>
+
+    <div class="menu-tabs">
+      <button class="tab-btn active" data-tab="pizza">Pizzák</button>
+      <button class="tab-btn" data-tab="pasta">Pasta</button>
+      <button class="tab-btn" data-tab="antipasti">Antipasti & Leves</button>
+      <button class="tab-btn" data-tab="egytal">Egytálételek</button>
+      <button class="tab-btn" data-tab="dessert">Desszert</button>
+      <button class="tab-btn" data-tab="koretek">Köretek & Szószok</button>
+    </div>
+
+    <!-- PIZZÁK -->
+    <div class="menu-section active" id="tab-pizza">
+      <h2 class="category-title">Pizzák — Fatüzelésű nápoly stílusú</h2>
+
+      <div class="item-card" data-name="Margherita" data-price="2790" data-desc="parmezán, házi paradicsomszósz, mozzarella, extraszűz olívaolaj">
+        <div class="item-info">
+          <div class="item-name">Margherita</div>
+          <div class="item-desc">parmezán, házi paradicsomszósz, mozzarella, extraszűz olívaolaj</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 790 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Funghi" data-price="2790" data-desc="házi paradicsomszósz, mozzarella, gomba">
+        <div class="item-info">
+          <div class="item-name">Funghi</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, gomba</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 790 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Prosciutto" data-price="3190" data-desc="házi paradicsomszósz, mozzarella, olasz főtt sonka">
+        <div class="item-info">
+          <div class="item-name">Prosciutto</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, olasz főtt sonka</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 190 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Bambino" data-price="3290" data-desc="házi paradicsomszósz, mozzarella, olasz főtt sonka, kukorica">
+        <div class="item-info">
+          <div class="item-name">Bambino</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, olasz főtt sonka, kukorica</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 290 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Salame" data-price="3290" data-desc="házi paradicsomszósz, mozzarella, chorizo szalámi">
+        <div class="item-info">
+          <div class="item-name">Salame</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, chorizo szalámi</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 290 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Anthony" data-price="3290" data-desc="fűszeres-tejfőlős alap, mozzarella, olasz főtt sonka, füstölt edamer, gomba, fokhagymás extraszűz">
+        <div class="item-info">
+          <div class="item-name">Anthony</div>
+          <div class="item-desc">fűszeres-tejfőlős alap, mozzarella, olasz főtt sonka, füstölt edamer, gomba, fokhagymás extraszűz</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 290 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Bianco" data-price="3490" data-desc="fűszeres-tejfőlős alap, mozzarella, olasz főtt sonka, tarja, füstölt edamer, fokhagymás extraszűz">
+        <div class="item-info">
+          <div class="item-name">Bianco</div>
+          <div class="item-desc">fűszeres-tejfőlős alap, mozzarella, olasz főtt sonka, tarja, füstölt edamer, fokhagymás extraszűz</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Diavola" data-price="3490" data-desc="házi paradicsomszósz, mozzarella, olasz főtt sonka, spinata picante, pepperoni, koktélparadicsom">
+        <div class="item-info">
+          <div class="item-name">Diavola</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, olasz főtt sonka, spinata picante, pepperoni, koktélparadicsom</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Don" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, tarja, bacon, kolbász, lilahagyma, tejföl">
+        <div class="item-info">
+          <div class="item-name">Don</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, tarja, bacon, kolbász, lilahagyma, tejföl</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Leone Rosso" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, picante szalámi, koktélparadicsom, bazsalikom">
+        <div class="item-info">
+          <div class="item-name">Leone Rosso</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, picante szalámi, koktélparadicsom, bazsalikom</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Finucci" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, olasz főtt sonka, pancetta, chorizo szalámi, pritaminpaprika, fokhagymás extraszűz">
+        <div class="item-info">
+          <div class="item-name">Finucci</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, olasz főtt sonka, pancetta, chorizo szalámi, pritaminpaprika, fokhagymás extraszűz</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="MarianneMatteo" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, olasz főtt sonka, pancetta, grana padano">
+        <div class="item-info">
+          <div class="item-name">MarianneMatteo</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, olasz főtt sonka, pancetta, grana padano</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Quattro Formaggi" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, gorgonzola, füstölt edamer, grana padano">
+        <div class="item-info">
+          <div class="item-name">Quattro Formaggi</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, gorgonzola, füstölt edamer, grana padano</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Nápoly" data-price="3690" data-desc="házi paradicsomszósz, mozzarella, szardella, kapribogyó, olivabogyó">
+        <div class="item-info">
+          <div class="item-name">Nápoly</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, szardella, kapribogyó, olivabogyó</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="il Rebelle" data-price="3690" data-desc="BBQ alap, cheddar sajt, bacon, csirkemell, lilahagyma, kukorica">
+        <div class="item-info">
+          <div class="item-name">il Rebelle</div>
+          <div class="item-desc">BBQ alap, cheddar sajt, bacon, csirkemell, lilahagyma, kukorica</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 690 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Pármai" data-price="3990" data-desc="házi paradicsomszósz, mozzarella, pármai sonka, rukkola, parmezán">
+        <div class="item-info">
+          <div class="item-name">Pármai</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, pármai sonka, rukkola, parmezán</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Buffala" data-price="3990" data-desc="házi paradicsomszósz, mozzarella, bazsalikom, bivalytejes mozzarella, extraszűz, parmezán">
+        <div class="item-info">
+          <div class="item-name">Buffala</div>
+          <div class="item-desc">házi paradicsomszósz, mozzarella, bazsalikom, bivalytejes mozzarella, extraszűz, parmezán</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Kihívás 🌶️" data-price="4490" data-desc="chilis paradicsomszósz, carolina reaper, mozzarella, bacon, olasz csípős szalámi, pepperoni">
+        <div class="item-info">
+          <div class="item-name">Kihívás 🌶️</div>
+          <div class="item-desc">chilis paradicsomszósz, carolina reaper, mozzarella, bacon, olasz csípős szalámi, pepperoni — csak saját felelősségre!</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Esclusivo" data-price="4890" data-desc="házi paradicsomszósz, bivaly mozzarella, pármai sonka, bazsalikom, szarvasgomba olaj">
+        <div class="item-info">
+          <div class="item-name">Esclusivo</div>
+          <div class="item-desc">házi paradicsomszósz, bivaly mozzarella, pármai sonka, bazsalikom, szarvasgomba olaj</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 890 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASTA -->
+    <div class="menu-section" id="tab-pasta">
+      <h2 class="category-title">Pasta</h2>
+      <p class="category-note">Választható: Spaghetti · Penne · Fusili · Rigatoni · Farfalle · Gluténmentes · Teljes kiőrlésű</p>
+
+      <div class="item-card" data-name="Spaghetti alla Puttanesca" data-price="4490" data-desc="Szardella, kapribogyó, olivabogyó, chili, San Marzano D.O.P.">
+        <div class="item-info">
+          <div class="item-name">Spaghetti alla Puttanesca</div>
+          <div class="item-desc">Szardella, kapribogyó, olivabogyó, chili, San Marzano D.O.P.</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Papardelle alla Tirol" data-price="4490" data-desc="Fokhagymás, fehérboros fehérmártás, vargánya, guanciale D.O.P.">
+        <div class="item-info">
+          <div class="item-name">Papardelle alla Tirol</div>
+          <div class="item-desc">Fokhagymás, fehérboros fehérmártás, vargánya, guanciale D.O.P. (olasz tokaszalonna)</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Pasta al pomodoro piccante con burrata" data-price="3990" data-desc="San Marzano salsa, chili tészta burratta sajttal">
+        <div class="item-info">
+          <div class="item-name">Pasta al pomodoro piccante con burrata D.O.P.</div>
+          <div class="item-desc">San Marzano salsa, chili tészta burratta sajttal</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Rigatoni Polo e Panna" data-price="3890" data-desc="Fokhagymás füstölt edameres csirkedarabok fehérmártásban">
+        <div class="item-info">
+          <div class="item-name">Rigatoni Polo e Panna</div>
+          <div class="item-desc">Fokhagymás füstölt edameres csirkedarabok fehérmártásban</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 890 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Tagliatelle alla Bologna" data-price="4490" data-desc="Vörösboros marha-sertés ragu">
+        <div class="item-info">
+          <div class="item-name">Tagliatelle alla Bologna</div>
+          <div class="item-desc">Vörösboros marha-sertés ragu</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Spaghetti alla Carbonara" data-price="4290" data-desc="Klasszikus olasz carbonara">
+        <div class="item-info">
+          <div class="item-name">Spaghetti alla Carbonara</div>
+          <div class="item-desc">Klasszikus olasz carbonara</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 290 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Amatriciana kemencében besütve" data-price="4490" data-desc="Guancale, olasz kolbász, fehér bor, San Marzano, pecorino, mozzarella">
+        <div class="item-info">
+          <div class="item-name">Amatriciana kemencében besütve</div>
+          <div class="item-desc">Guancale, olasz kolbász, fehér bor, San Marzano, pecorino, mozzarella</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANTIPASTI & LEVES -->
+    <div class="menu-section" id="tab-antipasti">
+      <h2 class="category-title">Antipasti</h2>
+      <div class="item-card" data-name="Arancini fior di Latte D.O.P." data-price="2990" data-desc="Ropogós risotto San Marzano salsában">
+        <div class="item-info">
+          <div class="item-name">Arancini fior di Latte D.O.P.</div>
+          <div class="item-desc">Ropogós risotto San Marzano salsában</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Burratta ropogós kéregben" data-price="3090" data-desc="San Marzano salsában pestóval">
+        <div class="item-info">
+          <div class="item-name">Burratta ropogós kéregben</div>
+          <div class="item-desc">San Marzano salsában pestóval</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">3 090 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Kemencében sült padlizsánkrém" data-price="2890" data-desc="San Marzano D.O.P., fokhagymás pizzakenyérrel">
+        <div class="item-info">
+          <div class="item-name">Kemencében sült padlizsánkrém</div>
+          <div class="item-desc">San Marzano D.O.P., fokhagymás pizzakenyérrel</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 890 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Sörkorcsolya — Jalapeñoba töltött sajt" data-price="2890" data-desc="Hagymakarikák, BBQ szósz, fokhagymás-fűszeres tejföl, házi paradicsomszósz">
+        <div class="item-info">
+          <div class="item-name">Sörkorcsolya — Jalapeñoba töltött sajt</div>
+          <div class="item-desc">Hagymakarikák, BBQ szósz, fokhagymás-fűszeres tejföl, házi paradicsomszósz</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 890 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+
+      <h2 class="category-title">Leves</h2>
+      <div class="item-card" data-name="Finucciek sajtkrémlevese ropogós pancettával" data-price="2490" data-desc="Ropogós pancettával">
+        <div class="item-info">
+          <div class="item-name">Finucciek sajtkrémlevese</div>
+          <div class="item-desc">Ropogós pancettával</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Fokhagymás pizzakenyér (+leves)" data-price="990" data-desc="">
+        <div class="item-info">
+          <div class="item-name">+ Fokhagymás pizzakenyér</div>
+          <div class="item-desc">Leveshez kiegészítő</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Házi paradicsomleves D.O.P." data-price="2090" data-desc="Friss bazsalikommal, parmezán chips">
+        <div class="item-info">
+          <div class="item-name">Házi paradicsomleves D.O.P.</div>
+          <div class="item-desc">Friss bazsalikommal, parmezán chips</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 090 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Tortellini in Brodo" data-price="1990" data-desc="Tortellini húslevessel, parmezánnal">
+        <div class="item-info">
+          <div class="item-name">Tortellini in Brodo</div>
+          <div class="item-desc">Tortellini húslevessel, parmezánnal</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">1 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EGYTÁLÉTELEK -->
+    <div class="menu-section" id="tab-egytal">
+      <h2 class="category-title">Egytálételek</h2>
+      <div class="item-card" data-name="Ropogós Mozzarella olaszos salátával" data-price="4290" data-desc="Olaszos salátával">
+        <div class="item-info">
+          <div class="item-name">Ropogós Mozzarella olaszos salátával</div>
+          <div class="item-desc">Olaszos salátával</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 290 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Lassan sült sertésszűz vargánya rizottóval" data-price="5990" data-desc="Vargánya rizottóval">
+        <div class="item-info">
+          <div class="item-name">Lassan sült sertésszűz</div>
+          <div class="item-desc">Vargánya rizottóval</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">5 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Chilis bab Fior di Latte kemencében" data-price="4990" data-desc="Fior di Latte leple alatt kemencében besütve">
+        <div class="item-info">
+          <div class="item-name">Chilis bab Fior di Latte leple alatt</div>
+          <div class="item-desc">Kemencében besütve</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Parmezános D.O.P. bundában sült csirkemell" data-price="4490" data-desc="Pestos / vargányás / San Marzano gnocchival">
+        <div class="item-info">
+          <div class="item-name">Parmezános D.O.P. bundában sült csirkemell</div>
+          <div class="item-desc">Pestos / vargányás / San Marzano gnocchival</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">4 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Sous Vide csirkemell" data-price="5490" data-desc="Barnavajas rozmaringos burgonyával, sajtmártással">
+        <div class="item-info">
+          <div class="item-name">Sous Vide csirkemell</div>
+          <div class="item-desc">Barnavajas rozmaringos burgonyával, sajtmártással</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">5 490 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESSZERT -->
+    <div class="menu-section" id="tab-dessert">
+      <h2 class="category-title">Desszert</h2>
+      <div class="item-card" data-name="Burbon vaniliás ricottakrém" data-price="1990" data-desc="Csokoládéval és naranccsal">
+        <div class="item-info">
+          <div class="item-name">Burbon vaniliás ricottakrém</div>
+          <div class="item-desc">Csokoládéval és naranccsal</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">1 990 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Pisztáciás Cannoli málnával" data-price="1790" data-desc="Málnával">
+        <div class="item-info">
+          <div class="item-name">Pisztáciás Cannoli</div>
+          <div class="item-desc">Málnával</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">1 790 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+      <div class="item-card" data-name="Pizza Fritta Nutellával töltve" data-price="2590" data-desc="Gyümölcsszósszal">
+        <div class="item-info">
+          <div class="item-name">Pizza Fritta Nutellával töltve</div>
+          <div class="item-desc">Gyümölcsszósszal</div>
+        </div>
+        <div class="item-right">
+          <div class="item-price">2 590 Ft</div>
+          <button class="add-btn" title="Kosárba">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KÖRETEK & SZÓSZOK -->
+    <div class="menu-section" id="tab-koretek">
+      <h2 class="category-title">Köretek</h2>
+      <div class="item-card" data-name="Vitaminsaláta" data-price="2290" data-desc="">
+        <div class="item-info"><div class="item-name">Vitaminsaláta</div></div>
+        <div class="item-right"><div class="item-price">2 290 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Édesburgonya" data-price="1890" data-desc="">
+        <div class="item-info"><div class="item-name">Édesburgonya</div></div>
+        <div class="item-right"><div class="item-price">1 890 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Fokhagymás pizzakenyér" data-price="1490" data-desc="">
+        <div class="item-info"><div class="item-name">Fokhagymás pizzakenyér</div></div>
+        <div class="item-right"><div class="item-price">1 490 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Buci" data-price="990" data-desc="">
+        <div class="item-info"><div class="item-name">Buci</div></div>
+        <div class="item-right"><div class="item-price">990 Ft</div><button class="add-btn">+</button></div>
+      </div>
+
+      <h2 class="category-title">Szószok (kicsi 0,8 dl)</h2>
+      <div class="item-card" data-name="Házi paradicsomszósz (kicsi)" data-price="570" data-desc="">
+        <div class="item-info"><div class="item-name">Házi paradicsomszósz</div></div>
+        <div class="item-right"><div class="item-price">570 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="BBQ szósz (kicsi)" data-price="570" data-desc="">
+        <div class="item-info"><div class="item-name">BBQ szósz</div></div>
+        <div class="item-right"><div class="item-price">570 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Fokhagymás tejföl (kicsi)" data-price="570" data-desc="">
+        <div class="item-info"><div class="item-name">Fokhagymás tejföl</div></div>
+        <div class="item-right"><div class="item-price">570 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Majonéz (kicsi)" data-price="570" data-desc="">
+        <div class="item-info"><div class="item-name">Majonéz</div></div>
+        <div class="item-right"><div class="item-price">570 Ft</div><button class="add-btn">+</button></div>
+      </div>
+      <div class="item-card" data-name="Extraszűz olívaolaj (kicsi)" data-price="650" data-desc="classic, chilis, fokhagymás">
+        <div class="item-info">
+          <div class="item-name">Extraszűz olívaolaj</div>
+          <div class="item-desc">classic, chilis, fokhagymás</div>
+        </div>
+        <div class="item-right"><div class="item-price">650 Ft</div><button class="add-btn">+</button></div>
+      </div>
+    </div>
+
+  </div><!-- /menu-panel -->
+
+  <!-- CART SIDEBAR -->
+  <aside class="cart-sidebar">
+    <div class="cart-header">
+      <h2>Kosarad</h2>
+      <span class="cart-count" id="cartCount">0 tétel</span>
+    </div>
+
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🛒</div>
+      <p>A kosár üres.<br/>Válassz a menüből!</p>
+    </div>
+
+    <div class="cart-items" id="cartItems" style="display:none;"></div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-subtotal">
+        <span>Részösszeg</span>
+        <span id="cartSubtotal">0 Ft</span>
+      </div>
+      <div class="cart-delivery">
+        <span>Szállítási díj</span>
+        <span id="cartDelivery">690 Ft</span>
+      </div>
+      <div class="cart-total">
+        <span class="cart-total-label">Összesen</span>
+        <span class="cart-total-price" id="cartTotal">0 Ft</span>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn" onclick="openCheckout()">
+        Megrendelés →
+      </button>
+    </div>
+  </aside>
+
+</div><!-- /order-layout -->
+
+<!-- MOBILE CART BAR -->
+<div class="mobile-cart-bar" id="mobileCartBar" style="display:none;">
+  <div class="mobile-cart-info">
+    <div class="mobile-cart-count" id="mobileCartCount">0 tétel</div>
+    <div class="mobile-cart-total" id="mobileCartTotal">0 Ft</div>
+  </div>
+  <button class="mobile-cart-btn" onclick="openCheckout()">Megrendelés →</button>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeOnBackdrop(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Megrendelés</h2>
+      <button class="modal-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- STEPS -->
+      <div class="modal-steps" id="modalSteps">
+        <div class="step active" id="step1">
+          <div class="step-dot">1</div>
+          <div class="step-label">Adatok</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-dot">2</div>
+          <div class="step-label">Szállítás</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-dot">3</div>
+          <div class="step-label">Összesítő</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Személyes adatok -->
+      <div class="form-step active" id="formStep1">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Keresztnév *</label>
+            <input type="text" id="firstName" placeholder="pl. Kovács" required />
+          </div>
+          <div class="form-group">
+            <label>Vezetéknév *</label>
+            <input type="text" id="lastName" placeholder="pl. János" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Telefonszám *</label>
+          <input type="tel" id="phone" placeholder="+36 30 123 4567" required />
+        </div>
+        <div class="form-group">
+          <label>E-mail cím</label>
+          <input type="email" id="email" placeholder="email@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Megjegyzés</label>
+          <textarea id="note" placeholder="Pl. allergiák, különleges kérések..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-back" onclick="closeCheckout()">Mégse</button>
+          <button class="btn-next" onclick="goStep(2)">Tovább →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Szállítás & fizetés -->
+      <div class="form-step" id="formStep2">
+        <div class="form-group">
+          <label>Teljesítés módja *</label>
+          <div class="radio-group" id="deliveryType">
+            <label class="radio-option selected" onclick="selectOption(this,'deliveryType')">
+              <input type="radio" name="delivery" value="delivery" checked />
+              <div class="radio-option-label">
+                <div class="radio-option-title">🛵 Házhozszállítás</div>
+                <div class="radio-option-desc">690 Ft (5 000 Ft felett ingyenes) · ~40–60 perc</div>
+              </div>
+            </label>
+            <label class="radio-option" onclick="selectOption(this,'deliveryType')">
+              <input type="radio" name="delivery" value="pickup" />
+              <div class="radio-option-label">
+                <div class="radio-option-title">🏪 Személyes átvétel</div>
+                <div class="radio-option-desc">Ingyenes · Értesítünk, ha elkészült</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="addressFields">
+          <div class="form-group">
+            <label>Utca, házszám *</label>
+            <input type="text" id="street" placeholder="pl. Példa utca 12." />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Irányítószám *</label>
+              <input type="text" id="zip" placeholder="1234" maxlength="4" />
+            </div>
+            <div class="form-group">
+              <label>Város *</label>
+              <input type="text" id="city" placeholder="Budapest" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Fizetési mód *</label>
+          <div class="radio-group" id="paymentType">
+            <label class="radio-option selected" onclick="selectOption(this,'paymentType')">
+              <input type="radio" name="payment" value="cash" checked />
+              <div class="radio-option-label">
+                <div class="radio-option-title">💵 Készpénz</div>
+                <div class="radio-option-desc">Átvételkor fizetsz</div>
+              </div>
+            </label>
+            <label class="radio-option" onclick="selectOption(this,'paymentType')">
+              <input type="radio" name="payment" value="card" />
+              <div class="radio-option-label">
+                <div class="radio-option-title">💳 Bankkártya</div>
+                <div class="radio-option-desc">Átvételkor kártyával</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-back" onclick="goStep(1)">← Vissza</button>
+          <button class="btn-next" onclick="goStep(3)">Összesítő →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Összesítő -->
+      <div class="form-step" id="formStep3">
+        <div class="order-summary-lines" id="summaryLines"></div>
+        <div class="summary-total">
+          <span class="summary-total-label">Fizetendő</span>
+          <span class="summary-total-price" id="summaryTotal">0 Ft</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-back" onclick="goStep(2)">← Vissza</button>
+          <button class="btn-next" onclick="placeOrder()">Megrendelem ✓</button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="form-step" id="formStepSuccess">
+        <div class="success-screen">
+          <div class="success-icon">✓</div>
+          <h3>Köszönjük a rendelést!</h3>
+          <p>Hamarosan felvesszük veled a kapcsolatot a rendelésed megerősítéséhez.</p>
+          <div class="order-number" id="orderNumber">#FIN-0000</div>
+          <p>Becsült idő: <strong>40–60 perc</strong></p>
+          <div class="modal-actions" style="justify-content:center; margin-top:32px;">
+            <button class="btn-next" style="flex:0; padding:13px 40px;" onclick="resetOrder()">Új rendelés</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── CART STATE ────────────────────────────────
+  let cart = []; // [{id, name, price, qty}]
+  const DELIVERY_FEE = 690;
+  const FREE_DELIVERY = 5000;
+  const MIN_ORDER = 2000;
+
+  // ── TABS ──────────────────────────────────────
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── ADD TO CART ───────────────────────────────
+  document.querySelectorAll('.item-card').forEach(card => {
+    const btn = card.querySelector('.add-btn');
+    btn.addEventListener('click', () => {
+      const name  = card.dataset.name;
+      const price = parseInt(card.dataset.price);
+      const existing = cart.find(i => i.name === name);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ name, price, qty: 1 });
+      }
+      btn.classList.add('added');
+      btn.textContent = '✓';
+      setTimeout(() => { btn.classList.remove('added'); btn.textContent = '+'; }, 800);
+      renderCart();
+    });
+  });
+
+  // ── RENDER CART ───────────────────────────────
+  function renderCart() {
+    const count    = cart.reduce((s, i) => s + i.qty, 0);
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const delivery = cart.length === 0 ? 0 : (subtotal >= FREE_DELIVERY ? 0 : DELIVERY_FEE);
+    const total    = subtotal + delivery;
+
+    // count badge
+    document.getElementById('cartCount').textContent = count + ' tétel';
+
+    // empty / items
+    const emptyEl   = document.getElementById('cartEmpty');
+    const itemsEl   = document.getElementById('cartItems');
+    const footerEl  = document.getElementById('cartFooter');
+    const mobileBar = document.getElementById('mobileCartBar');
+
+    if (cart.length === 0) {
+      emptyEl.style.display  = 'flex';
+      itemsEl.style.display  = 'none';
+      footerEl.style.display = 'none';
+      mobileBar.style.display = 'none';
+    } else {
+      emptyEl.style.display  = 'none';
+      itemsEl.style.display  = 'block';
+      footerEl.style.display = 'block';
+      mobileBar.style.display = 'flex';
+    }
+
+    // items list
+    itemsEl.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${fmt(item.price * item.qty)}</div>
+        </div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    // totals
+    document.getElementById('cartSubtotal').textContent = fmt(subtotal);
+    document.getElementById('cartDelivery').textContent = delivery === 0 ? 'Ingyenes' : fmt(delivery);
+    document.getElementById('cartTotal').textContent    = fmt(total);
+
+    // mobile bar
+    document.getElementById('mobileCartCount').textContent = count + ' tétel';
+    document.getElementById('mobileCartTotal').textContent = fmt(total);
+
+    // disable checkout if below min
+    const checkBtn = document.getElementById('checkoutBtn');
+    checkBtn.disabled = subtotal < MIN_ORDER;
+    checkBtn.textContent = subtotal < MIN_ORDER
+      ? `Min. rendelés: ${fmt(MIN_ORDER)}`
+      : 'Megrendelés →';
+  }
+
+  function changeQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('hu-HU') + ' Ft';
+  }
+
+  // ── CHECKOUT ──────────────────────────────────
+  function openCheckout() {
+    document.getElementById('modalBackdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    goStep(1);
+  }
+  function closeCheckout() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeOnBackdrop(e) {
+    if (e.target === document.getElementById('modalBackdrop')) closeCheckout();
+  }
+
+  let currentStep = 1;
+
+  function goStep(n) {
+    // validate step 1
+    if (n === 2 && currentStep === 1) {
+      const first = document.getElementById('firstName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!first || !phone) { alert('Kérjük add meg a neved és telefonszámodat!'); return; }
+    }
+    // validate step 2
+    if (n === 3 && currentStep === 2) {
+      const isDelivery = document.querySelector('input[name="delivery"]:checked').value === 'delivery';
+      if (isDelivery) {
+        const street = document.getElementById('street').value.trim();
+        const zip    = document.getElementById('zip').value.trim();
+        if (!street || !zip) { alert('Kérjük add meg a szállítási címet!'); return; }
+      }
+      buildSummary();
+    }
+
+    currentStep = n;
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('formStep' + n).classList.add('active');
+
+    // update step indicators
+    [1,2,3].forEach(i => {
+      const el = document.getElementById('step' + i);
+      el.classList.remove('active','done');
+      if (i < n) el.classList.add('done');
+      if (i === n) el.classList.add('active');
+    });
+
+    document.getElementById('modalTitle').textContent =
+      n === 1 ? 'Személyes adatok' :
+      n === 2 ? 'Szállítás & Fizetés' : 'Rendelés összesítő';
+  }
+
+  function buildSummary() {
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const isDelivery = document.querySelector('input[name="delivery"]:checked').value === 'delivery';
+    const delivery = isDelivery ? (subtotal >= FREE_DELIVERY ? 0 : DELIVERY_FEE) : 0;
+    const total = subtotal + delivery;
+
+    let html = cart.map(item =>
+      `<div class="summary-line">
+        <span class="summary-line-name">${item.qty}× ${item.name}</span>
+        <span class="summary-line-price">${fmt(item.price * item.qty)}</span>
+      </div>`
+    ).join('');
+
+    if (isDelivery) {
+      html += `<div class="summary-line">
+        <span class="summary-line-name">Szállítási díj</span>
+        <span class="summary-line-price">${delivery === 0 ? 'Ingyenes' : fmt(delivery)}</span>
+      </div>`;
+    }
+
+    document.getElementById('summaryLines').innerHTML = html;
+    document.getElementById('summaryTotal').textContent = fmt(total);
+  }
+
+  function placeOrder() {
+    // Simulate order placement
+    const orderNum = '#FIN-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('orderNumber').textContent = orderNum;
+    document.getElementById('modalSteps').style.display = 'none';
+
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('formStepSuccess').classList.add('active');
+    document.getElementById('modalTitle').textContent = 'Rendelés leadva!';
+
+    cart = [];
+    renderCart();
+  }
+
+  function resetOrder() {
+    closeCheckout();
+    document.getElementById('modalSteps').style.display = 'flex';
+    goStep(1);
+    // reset forms
+    document.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"], textarea').forEach(el => el.value = '');
+  }
+
+  // Delivery type toggle
+  function selectOption(el, groupId) {
+    document.querySelectorAll('#' + groupId + ' .radio-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    if (groupId === 'deliveryType') {
+      const isDelivery = el.querySelector('input').value === 'delivery';
+      document.getElementById('addressFields').style.display = isDelivery ? 'block' : 'none';
+      renderCart();
+    }
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>
